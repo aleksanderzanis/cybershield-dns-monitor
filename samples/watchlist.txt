@@ -1,0 +1,4 @@
+# Example domains you may choose to add manually in the dashboard.
+example.com
+cloudflare.com
+wikipedia.org

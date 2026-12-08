@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>CyberShield | DNS Security Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">CS</div><div><strong>CyberShield</strong><span>DEFENSIVE SECURITY</span></div></div>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span>Overview</a>
+        <a class="nav-link" href="#analyzer"><span class="nav-icon">⌕</span>DNS Analyzer</a>
+        <a class="nav-link" href="#watchlist"><span class="nav-icon">◷</span>Watchlist</a>
+        <a class="nav-link" href="#history"><span class="nav-icon">▤</span>Scan History</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="side-status"><span class="pulse-dot"></span><div><strong>Local monitor</strong><small>Running on this Mac</small></div></div><small class="sidebar-version">CYBERSHIELD · PROJECT 12</small></div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div><div class="eyebrow">SECURITY OPERATIONS / DNS</div><h1>DNS Security Monitor</h1><p class="page-subtitle">Inspect DNS records and review basic domain security signals.</p></div>
+        <div class="topbar-right"><span class="local-badge"><span class="pulse-dot"></span> LOCAL SESSION</span><div class="avatar">CS</div></div>
+      </header>
+
+      <section class="resolver-strip panel">
+        <div class="resolver-icon">⇄</div><div class="resolver-copy"><span class="muted-label">SYSTEM DNS RESOLVER</span><strong id="resolverNames">Detecting resolver…</strong><small id="resolverSource">Reading this Mac's configured DNS resolver</small></div>
+        <button class="button button-quiet button-small" id="refreshStatus">Refresh status</button>
+      </section>
+
+      <section class="stat-grid" aria-label="Dashboard statistics">
+        <article class="stat-card panel"><div class="stat-top"><span>Domains checked</span><span class="stat-icon blue">◎</span></div><strong class="stat-number" id="statScans">—</strong><small>Saved DNS analyses</small></article>
+        <article class="stat-card panel"><div class="stat-top"><span>Watchlist</span><span class="stat-icon violet">◷</span></div><strong class="stat-number" id="statWatch">—</strong><small>Domains you chose to monitor</small></article>
+        <article class="stat-card panel"><div class="stat-top"><span>Warnings found</span><span class="stat-icon amber">!</span></div><strong class="stat-number" id="statWarnings">—</strong><small>Across the latest checks</small></article>
+        <article class="stat-card panel"><div class="stat-top"><span>Monitoring mode</span><span class="stat-icon green">⌁</span></div><strong class="stat-number compact">On demand</strong><small>No background packet capture</small></article>
+      </section>
+
+      <section class="content-grid">
+        <div class="main-column">
+          <section class="panel analyzer-panel" id="analyzer">
+            <div class="section-heading"><div><div class="eyebrow">DOMAIN INSPECTION</div><h2>Analyze a domain</h2><p>Query DNS records using your Mac's configured resolver.</p></div><span class="section-symbol">⌕</span></div>
+            <form id="analyzeForm" class="analyze-form">
+              <label for="domainInput">Domain name or website URL</label>
+              <div class="input-row"><div class="input-wrap"><span>⌕</span><input id="domainInput" name="domain" placeholder="example.com" autocomplete="off" required maxlength="2048"></div><button class="button button-primary" id="analyzeButton" type="submit">Analyze domain <span>→</span></button></div>
+              <div class="form-hint">Examples: <button type="button" class="text-button sample-domain" data-domain="example.com">example.com</button><span>·</span><button type="button" class="text-button sample-domain" data-domain="cloudflare.com">cloudflare.com</button></div>
+              <div id="formError" class="form-error" role="alert" hidden></div>
+            </form>
+            <div id="resultEmpty" class="empty-state"><div class="empty-icon">⌁</div><strong>Ready to inspect DNS</strong><span>Enter a domain above to review its records and security configuration signals.</span></div>
+            <section id="resultPanel" class="result-panel" hidden aria-live="polite">
+              <div class="result-header"><div><span class="muted-label">LATEST ANALYSIS</span><h3 id="resultDomain">—</h3><small id="resultTime">—</small></div><span id="resultStatus" class="status-pill">—</span></div>
+              <div class="record-grid" id="recordGrid"></div>
+              <div class="findings-heading"><h3>Security findings</h3><span id="findingCount" class="muted-label"></span></div>
+              <div id="findingsList" class="findings-list"></div>
+              <div class="result-footer"><span id="resultResolver"></span><button class="button button-secondary button-small" id="addResultWatchlist">＋ Add to watchlist</button></div>
+            </section>
+          </section>
+
+          <section class="panel history-panel" id="history">
+            <div class="section-heading compact-heading"><div><div class="eyebrow">ACTIVITY</div><h2>Recent scans</h2></div><button class="text-button" id="refreshHistory">Refresh ↻</button></div>
+            <div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>DATE / TIME</th><th>RESULT</th><th>WARNINGS</th></tr></thead><tbody id="historyBody"><tr><td colspan="4" class="table-empty">No scans yet. Analyze a domain to begin.</td></tr></tbody></table></div>
+          </section>
+        </div>
+
+        <aside class="right-column">
+          <section class="panel watchlist-panel" id="watchlist">
+            <div class="section-heading compact-heading"><div><div class="eyebrow">TRACKED DOMAINS</div><h2>Watchlist</h2></div><span class="count-badge" id="watchCount">0</span></div>
+            <p class="panel-description">Save domains here for quick repeat checks. Checks run only when you request them.</p>
+            <form id="watchForm" class="watch-form"><input id="watchInput" placeholder="Add a domain…" autocomplete="off" maxlength="2048" required><button class="button button-primary icon-button" type="submit" aria-label="Add domain">＋</button></form>
+            <div id="watchError" class="form-error" hidden role="alert"></div>
+            <div id="watchItems" class="watch-items"><div class="small-empty">Your watchlist is empty.</div></div>
+            <button class="button button-secondary full-button" id="scanWatchlist">Check watchlist <span>→</span></button>
+            <div id="watchMessage" class="inline-message" aria-live="polite"></div>
+          </section>
+
+          <section class="panel info-panel">
+            <div class="info-icon">i</div><h3>What this monitor checks</h3>
+            <ul><li><strong>DNS records</strong><span>A, AAAA, MX, NS, TXT and CAA</span></li><li><strong>Email protection</strong><span>SPF and DMARC presence</span></li><li><strong>Domain structure</strong><span>Punycode, length and subdomain signals</span></li></ul>
+            <div class="info-note">Findings are indicators for review, not proof of malicious activity. A domain can be legitimate and still have missing DNS records.</div>
+          </section>
+          <section class="panel privacy-panel"><div class="privacy-icon">⌑</div><div><strong>Local-first by design</strong><p>Results are stored in a local SQLite file. DNS questions are sent to your configured resolver. No results are uploaded to CyberShield.</p></div></section>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>CYBERSHIELD DNS MONITOR</span><span>Defensive learning tool · localhost only</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
